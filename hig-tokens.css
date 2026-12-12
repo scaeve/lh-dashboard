@@ -1,0 +1,400 @@
+/*
+ * hig-tokens.css: Apple Human Interface Guidelines design tokens for the web.
+ *
+ * Sources: Apple HIG Color, Typography, Accessibility, Materials and Layout pages
+ * (fetched 2026-10-27, the Liquid Glass era: iOS, iPadOS and macOS 26+), plus UIKit's
+ * semantic color values. Apple notes that system color values can shift between OS
+ * releases, so treat these as references, not live system colors.
+ *
+ * Where Apple's own value fails WCAG 2.2 AA for small text on the web, the semantic
+ * text tokens below are adjusted, and each one says so. The raw palette stays faithful.
+ *
+ * Usage
+ *   - Plain CSS: import this file early.
+ *   - Tailwind v4: `@import "tailwindcss";` first, then this file, then map tokens in
+ *     `@theme inline` (see references/web-platform.md). Base rules live in
+ *     `@layer base`, glass helpers in `@layer components`, so utilities still win.
+ *   - Class-based dark mode (next-themes etc.): light-dark() follows `color-scheme`,
+ *     which the `.dark` / `[data-theme]` rules below set.
+ *   - Everything is prefixed `--hig-` so it can't collide with shadcn's `--accent`,
+ *     `--destructive`, `--border` and similar names.
+ *   - Light-only app for now? Set `:root { color-scheme: light; }`, or the dark values
+ *     will apply to these tokens while the rest of the app stays light. HIG expects both.
+ *   - Changing the accent: also update --hig-text-selection, which repeats the blue
+ *     because color-mix() over light-dark() isn't reliable in every engine yet.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* ------------------------------------------------------------------ */
+  /* System palette: HIG "System colors" (default light / default dark)  */
+  /* ------------------------------------------------------------------ */
+  --hig-red: light-dark(rgb(255 56 60), rgb(255 66 69));
+  --hig-orange: light-dark(rgb(255 141 40), rgb(255 146 48));
+  --hig-yellow: light-dark(rgb(255 204 0), rgb(255 214 0));
+  --hig-green: light-dark(rgb(52 199 89), rgb(48 209 88));
+  --hig-mint: light-dark(rgb(0 200 179), rgb(0 218 195));
+  --hig-teal: light-dark(rgb(0 195 208), rgb(0 210 224));
+  --hig-cyan: light-dark(rgb(0 192 232), rgb(60 211 254));
+  --hig-blue: light-dark(rgb(0 136 255), rgb(0 145 255));
+  --hig-indigo: light-dark(rgb(97 85 245), rgb(109 124 255));
+  --hig-purple: light-dark(rgb(203 48 224), rgb(219 52 242));
+  --hig-pink: light-dark(rgb(255 45 85), rgb(255 55 95));
+  --hig-brown: light-dark(rgb(172 127 94), rgb(183 138 102));
+
+  /* iOS system grays */
+  --hig-gray: rgb(142 142 147);
+  --hig-gray-2: light-dark(rgb(174 174 178), rgb(99 99 102));
+  --hig-gray-3: light-dark(rgb(199 199 204), rgb(72 72 74));
+  --hig-gray-4: light-dark(rgb(209 209 214), rgb(58 58 60));
+  --hig-gray-5: light-dark(rgb(229 229 234), rgb(44 44 46));
+  --hig-gray-6: light-dark(rgb(242 242 247), rgb(28 28 30));
+
+  /* ------------------------------------------------------------------ */
+  /* Accent: one app tint. Swap the three values for a brand color and   */
+  /* re-check contrast with scripts/contrast.py.                         */
+  /* ------------------------------------------------------------------ */
+  /* Tint for icons, selection, switches, sliders and focus rings (non-text, needs 3:1). */
+  --hig-accent: var(--hig-blue);
+  /* Accent used as text: links, borderless text buttons. Light mode uses Apple's
+     increased-contrast blue (4.57:1 on white). Apple's default blue is 3.5:1. */
+  --hig-accent-text: light-dark(rgb(30 110 244), rgb(0 145 255));
+  /* Fill behind white labels (prominent buttons, badges): 4.57:1 with white in both
+     appearances. iOS draws dark-mode prominent buttons brighter (3.2:1), which fails AA. */
+  --hig-accent-fill: rgb(30 110 244);
+  --hig-on-accent: rgb(255 255 255);
+  --hig-link: var(--hig-accent-text);
+
+  /* Status colors as text or icons. Light mode = Apple's increased-contrast values (about 4.5:1 on white). */
+  --hig-destructive: light-dark(rgb(233 21 45), rgb(255 66 69));
+  --hig-destructive-fill: rgb(233 21 45); /* behind white text: 4.56:1 */
+  --hig-success: light-dark(rgb(0 137 50), rgb(48 209 88));
+  --hig-warning: light-dark(rgb(197 83 0), rgb(255 146 48));
+
+  /* ------------------------------------------------------------------ */
+  /* Labels (UIKit semantic colors)                                      */
+  /* ------------------------------------------------------------------ */
+  --hig-label: light-dark(rgb(0 0 0), rgb(255 255 255));
+  /* Apple: rgb(60 60 67 / 0.6) = 3.4:1 on white. Raised to 0.75 so secondary text
+     passes 4.5:1 on white (5.2) and on grouped gray (4.8). Dark value is Apple's (5.3+). */
+  --hig-label-secondary: light-dark(rgb(60 60 67 / 0.75), rgb(235 235 245 / 0.6));
+  /* About 2:1. Disabled text, decorative glyphs, watermarks. Not for text people must read. */
+  --hig-label-tertiary: light-dark(rgb(60 60 67 / 0.3), rgb(235 235 245 / 0.3));
+  --hig-label-quaternary: light-dark(rgb(60 60 67 / 0.18), rgb(235 235 245 / 0.16));
+  /* Apple uses tertiary for placeholders; on the web placeholder text still needs 4.5:1. */
+  --hig-placeholder: var(--hig-label-secondary);
+
+  /* Separators: hairlines between rows. Opaque when content must not show through. */
+  --hig-separator: light-dark(rgb(60 60 67 / 0.29), rgb(84 84 88 / 0.6));
+  --hig-separator-opaque: light-dark(rgb(198 198 200), rgb(56 56 58));
+
+  /* Fills: control backgrounds on top of backgrounds (thin to thick). */
+  --hig-fill: light-dark(rgb(120 120 128 / 0.2), rgb(120 120 128 / 0.36));
+  --hig-fill-secondary: light-dark(rgb(120 120 128 / 0.16), rgb(120 120 128 / 0.32));
+  --hig-fill-tertiary: light-dark(rgb(118 118 128 / 0.12), rgb(118 118 128 / 0.24));
+  --hig-fill-quaternary: light-dark(rgb(116 116 128 / 0.08), rgb(118 118 128 / 0.18));
+
+  /* Backgrounds: primary for the view, secondary for groups inside it, tertiary for
+     groups inside those. Use the grouped set behind inset-grouped lists. */
+  --hig-bg: light-dark(rgb(255 255 255), rgb(0 0 0));
+  --hig-bg-secondary: light-dark(rgb(242 242 247), rgb(28 28 30));
+  --hig-bg-tertiary: light-dark(rgb(255 255 255), rgb(44 44 46));
+  --hig-bg-grouped: light-dark(rgb(242 242 247), rgb(0 0 0));
+  --hig-bg-grouped-secondary: light-dark(rgb(255 255 255), rgb(28 28 30));
+  --hig-bg-grouped-tertiary: light-dark(rgb(242 242 247), rgb(44 44 46));
+  /* Elevated: dark mode lifts sheets, popovers and menus above the base backgrounds. */
+  --hig-bg-elevated: light-dark(rgb(255 255 255), rgb(28 28 30));
+  --hig-bg-elevated-secondary: light-dark(rgb(242 242 247), rgb(44 44 46));
+
+  /* Selection, macOS-style: accent fill while the list has focus, gray when it doesn't
+     (unemphasized). The gray values approximate AppKit's. */
+  --hig-selection: var(--hig-accent-fill);
+  --hig-on-selection: rgb(255 255 255);
+  --hig-selection-unemphasized: light-dark(rgb(220 220 220), rgb(70 70 70));
+  --hig-row-alternate: light-dark(rgb(0 0 0 / 0.03), rgb(255 255 255 / 0.04));
+  --hig-text-selection: light-dark(rgb(0 136 255 / 0.28), rgb(0 145 255 / 0.4));
+  --hig-focus-ring: var(--hig-accent);
+
+  /* ------------------------------------------------------------------ */
+  /* Typography                                                          */
+  /* ------------------------------------------------------------------ */
+  --hig-font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --hig-font-rounded: ui-rounded, "SF Pro Rounded", var(--hig-font-sans);
+  --hig-font-serif: ui-serif, "New York", Georgia, "Times New Roman", serif;
+  --hig-font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* iOS text styles. 1rem is the body size: 17px on iOS via -apple-system-body
+     (following Dynamic Type), 16px elsewhere. The body ± px offsets reproduce Apple's
+     Dynamic Type table at every standard size (xSmall to xxxLarge). The min() caps keep
+     titles near Apple's accessibility sizes (AX1 to AX5). Headings normally use the
+     emphasized weight (bold titles, semibold title 3 and headline). */
+  --hig-text-large-title: min(calc(1rem + 17px), calc(0.6rem + 28px)); /* 34 */
+  --hig-text-title-1: min(calc(1rem + 11px), calc(0.77rem + 17px)); /* 28 */
+  --hig-text-title-2: calc(1rem + 5px); /* 22 */
+  --hig-text-title-3: calc(1rem + 3px); /* 20 */
+  --hig-text-headline: 1rem; /* 17, semibold */
+  --hig-text-body: 1rem; /* 17 */
+  --hig-text-callout: calc(1rem - 1px); /* 16 */
+  --hig-text-subheadline: calc(1rem - 2px); /* 15 */
+  --hig-text-footnote: max(12px, calc(1rem - 4px)); /* 13 */
+  --hig-text-caption-1: max(11px, calc(1rem - 5px)); /* 12 */
+  --hig-text-caption-2: max(11px, calc(1rem - 6px)); /* 11 */
+
+  --hig-leading-large-title: 1.2;
+  --hig-leading-title-1: 1.21;
+  --hig-leading-title-2: 1.27;
+  --hig-leading-title-3: 1.25;
+  --hig-leading-headline: 1.29;
+  --hig-leading-body: 1.29; /* use 1.4–1.5 for long-form reading */
+  --hig-leading-callout: 1.31;
+  --hig-leading-subheadline: 1.33;
+  --hig-leading-footnote: 1.38;
+  --hig-leading-caption-1: 1.33;
+  --hig-leading-caption-2: 1.18;
+
+  /* macOS text styles, for dense desktop chrome: sidebars, tables, inspectors, menus.
+     These are rem relative to a 16px browser default, so 13px body = 0.8125rem.
+     Keep reading and editing content on the iOS ramp. */
+  --hig-mac-text-large-title: 1.625rem; /* 26 */
+  --hig-mac-text-title-1: 1.375rem; /* 22 */
+  --hig-mac-text-title-2: 1.0625rem; /* 17 */
+  --hig-mac-text-title-3: 0.9375rem; /* 15 */
+  --hig-mac-text-headline: 0.8125rem; /* 13, bold */
+  --hig-mac-text-body: 0.8125rem; /* 13 */
+  --hig-mac-text-callout: 0.75rem; /* 12 */
+  --hig-mac-text-subheadline: 0.6875rem; /* 11 */
+  --hig-mac-text-footnote: 0.625rem; /* 10. Apple's minimum; prefer 11px on the web */
+  --hig-mac-leading: 1.23;
+
+  --hig-weight-regular: 400;
+  --hig-weight-medium: 500;
+  --hig-weight-semibold: 600;
+  --hig-weight-bold: 700;
+
+  /* ------------------------------------------------------------------ */
+  /* Layout                                                              */
+  /* ------------------------------------------------------------------ */
+  --hig-space-0-5: 2px;
+  --hig-space-1: 4px;
+  --hig-space-2: 8px;
+  --hig-space-3: 12px;
+  --hig-space-4: 16px;
+  --hig-space-5: 20px;
+  --hig-space-6: 24px;
+  --hig-space-8: 32px;
+  --hig-space-10: 40px;
+  --hig-space-12: 48px;
+  --hig-margin: 16px; /* side margin; 20px at regular width (below) */
+  --hig-readable-width: 36em; /* about 70 characters */
+
+  /* Hit targets (HIG Accessibility): touch 44 (min 28), pointer 28 (min 20). */
+  --hig-target-touch: 44px;
+  --hig-target-pointer: 28px;
+  --hig-target: var(--hig-target-touch);
+
+  /* Shape. Not Apple-published numbers: a scale in the spirit of the rounder
+     iOS 26 shapes. Nest concentrically: inner radius = outer radius − padding. */
+  --hig-radius-xs: 4px;
+  --hig-radius-s: 8px;
+  --hig-radius-m: 12px;
+  --hig-radius-l: 18px;
+  --hig-radius-xl: 26px;
+  --hig-radius-2xl: 34px;
+  --hig-radius-full: 9999px;
+  --hig-hairline: 1px;
+
+  --hig-shadow-raised: 0 1px 2px rgb(0 0 0 / 0.06), 0 2px 8px rgb(0 0 0 / 0.06);
+  --hig-shadow-floating: 0 4px 12px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.3)),
+    0 16px 40px light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.45));
+
+  /* ------------------------------------------------------------------ */
+  /* Materials. Liquid Glass is for the functional layer only (bars,     */
+  /* sidebars, sheets, popovers, menus). These are web approximations.   */
+  /* ------------------------------------------------------------------ */
+  --hig-glass-bg: light-dark(rgb(255 255 255 / 0.66), rgb(38 38 40 / 0.62));
+  --hig-glass-filter: blur(20px) saturate(180%);
+  --hig-glass-border: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.12));
+  --hig-glass-shadow: inset 0 1px 0 light-dark(rgb(255 255 255 / 0.65), rgb(255 255 255 / 0.08)),
+    0 0 0 0.5px light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.5)),
+    0 8px 24px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.4));
+  /* Clear variant: only over photos and video. Add a 35% black dim behind it when
+     the media is bright. */
+  --hig-glass-clear-bg: light-dark(rgb(255 255 255 / 0.18), rgb(0 0 0 / 0.18));
+  --hig-glass-clear-filter: blur(10px) saturate(160%) brightness(1.05);
+  --hig-glass-fallback: light-dark(rgb(249 249 251), rgb(38 38 40));
+  /* Standard materials (content layer): ultra-thin to thick. */
+  --hig-material-ultrathin: light-dark(rgb(255 255 255 / 0.35), rgb(28 28 30 / 0.35));
+  --hig-material-thin: light-dark(rgb(255 255 255 / 0.55), rgb(28 28 30 / 0.55));
+  --hig-material-regular: light-dark(rgb(255 255 255 / 0.72), rgb(28 28 30 / 0.72));
+  --hig-material-thick: light-dark(rgb(255 255 255 / 0.85), rgb(28 28 30 / 0.85));
+
+  /* ------------------------------------------------------------------ */
+  /* Motion. Springs sampled from SwiftUI's .smooth / .snappy / .bouncy  */
+  /* (duration 0.5, bounce 0 / 0.15 / 0.3) into linear(). Each token     */
+  /* carries its own duration, which includes the settle tail:           */
+  /*   transition: translate var(--hig-spring-snappy);                  */
+  /* ------------------------------------------------------------------ */
+  --hig-spring-smooth: 750ms
+    linear(0, 0.004 1%, 0.02 2.2%, 0.044 3.5%, 0.082 5%, 0.158 7.5%, 0.363 13.5%, 0.46 16.5%,
+      0.555 19.8%, 0.637 23%, 0.707 26.2%, 0.77 29.8%, 0.82 33.2%, 0.863 37%, 0.902 41.5%,
+      0.931 46.2%, 0.955 51.7%, 0.973 58%, 0.984 65%, 0.992 73.2%, 1);
+  --hig-spring-snappy: 700ms
+    linear(0, 0.006 1.2%, 0.026 2.8%, 0.057 4.2%, 0.096 5.8%, 0.142 7.2%, 0.191 8.8%, 0.413 15%,
+      0.514 18%, 0.613 21.2%, 0.698 24.5%, 0.765 27.5%, 0.825 30.8%, 0.873 34%, 0.914 37.5%,
+      0.946 41.2%, 0.971 45.5%, 0.989 50.2%, 1 55.8%, 1.005 61%, 1.006 67.8%, 1);
+  --hig-spring-bouncy: 850ms
+    linear(0, 0.005 1%, 0.026 2.2%, 0.058 3.5%, 0.11 5%, 0.161 6.2%, 0.217 7.5%, 0.483 13%,
+      0.596 15.5%, 0.699 18%, 0.787 20.5%, 0.86 23%, 0.891 24.2%, 0.924 25.8%, 0.972 28.5%,
+      1.005 31.2%, 1.024 33.5%, 1.036 35.8%, 1.043 38.2%, 1.046 41.2%, 1.041 46.2%,
+      1.012 60.5%, 1.002 68.5%, 0.998 80%, 1);
+  --hig-ease-out: cubic-bezier(0, 0, 0.58, 1);
+  --hig-ease-in-out: cubic-bezier(0.42, 0, 0.58, 1);
+  --hig-duration-press: 100ms; /* pressed-state feedback */
+  --hig-duration-fast: 150ms; /* hover, color, small state changes */
+  --hig-duration-base: 250ms; /* fades, cross-dissolves */
+}
+
+/* Class- or attribute-based theme switches: light-dark() follows color-scheme. */
+:root.dark,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+:root.light,
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+@media (min-width: 700px) {
+  :root {
+    --hig-margin: 20px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root {
+    --hig-target: var(--hig-target-pointer);
+  }
+}
+
+@media (min-resolution: 2dppx), (-webkit-min-device-pixel-ratio: 2) {
+  :root {
+    --hig-hairline: 0.5px;
+  }
+}
+
+/* Increase Contrast: Apple's increased-contrast palette, plus stronger labels,
+   separators and fills. Label, separator and fill values are higher-contrast
+   approximations; the palette values are Apple's. */
+@media (prefers-contrast: more) {
+  :root {
+    --hig-red: light-dark(rgb(233 21 45), rgb(255 97 101));
+    --hig-orange: light-dark(rgb(197 83 0), rgb(255 160 86));
+    --hig-yellow: light-dark(rgb(161 106 0), rgb(254 223 67));
+    --hig-green: light-dark(rgb(0 137 50), rgb(74 217 104));
+    --hig-mint: light-dark(rgb(0 133 117), rgb(84 223 203));
+    --hig-teal: light-dark(rgb(0 129 152), rgb(59 221 236));
+    --hig-cyan: light-dark(rgb(0 126 174), rgb(109 217 255));
+    --hig-blue: light-dark(rgb(30 110 244), rgb(92 184 255));
+    --hig-indigo: light-dark(rgb(86 74 222), rgb(167 170 255));
+    --hig-purple: light-dark(rgb(176 47 194), rgb(234 141 255));
+    --hig-pink: light-dark(rgb(231 18 77), rgb(255 138 196));
+    --hig-brown: light-dark(rgb(149 109 81), rgb(219 166 121));
+    --hig-gray: light-dark(rgb(108 108 112), rgb(174 174 178));
+    --hig-gray-2: light-dark(rgb(142 142 147), rgb(124 124 128));
+    --hig-gray-3: light-dark(rgb(174 174 178), rgb(84 84 86));
+    --hig-gray-4: light-dark(rgb(188 188 192), rgb(68 68 70));
+    --hig-gray-5: light-dark(rgb(216 216 220), rgb(54 54 56));
+    --hig-gray-6: light-dark(rgb(235 235 240), rgb(36 36 38));
+
+    --hig-accent-text: light-dark(rgb(30 110 244), rgb(92 184 255));
+    --hig-destructive: light-dark(rgb(233 21 45), rgb(255 97 101));
+    --hig-success: light-dark(rgb(0 137 50), rgb(74 217 104));
+    --hig-warning: light-dark(rgb(197 83 0), rgb(255 160 86));
+
+    --hig-label-secondary: light-dark(rgb(60 60 67 / 0.88), rgb(235 235 245 / 0.82));
+    --hig-label-tertiary: light-dark(rgb(60 60 67 / 0.6), rgb(235 235 245 / 0.55));
+    --hig-separator: light-dark(rgb(60 60 67 / 0.55), rgb(120 120 128 / 0.9));
+    --hig-fill: light-dark(rgb(120 120 128 / 0.32), rgb(120 120 128 / 0.5));
+    --hig-glass-bg: var(--hig-glass-fallback);
+    --hig-glass-border: var(--hig-separator-opaque);
+  }
+}
+
+/* Reduce Motion: no bounce or long tails. Components should also swap slides and
+   zooms for cross-fades (see references/foundations.md#7-motion). */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --hig-spring-smooth: 200ms var(--hig-ease-out);
+    --hig-spring-snappy: 200ms var(--hig-ease-out);
+    --hig-spring-bouncy: 200ms var(--hig-ease-out);
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  /* iOS and iPadOS only: 1rem follows the person's Dynamic Type size (17px at the
+     default). macOS Safari would map this to 13px, hence the iOS-only feature test. */
+  @supports (-webkit-touch-callout: none) {
+    html {
+      font: -apple-system-body;
+    }
+  }
+  html {
+    font-family: var(--hig-font-sans); /* after the shorthand, which resets the family */
+  }
+  body {
+    background: var(--hig-bg); /* Safari 26 appears to sample this for its toolbar tint */
+    color: var(--hig-label);
+    font-size: var(--hig-text-body);
+    line-height: var(--hig-leading-body);
+  }
+  :focus-visible {
+    outline: 3px solid var(--hig-focus-ring);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--hig-text-selection);
+  }
+}
+
+@layer components {
+  /* Regular Liquid Glass approximation: bars, sidebars, popovers, menus, sheets. */
+  .hig-glass {
+    background: var(--hig-glass-bg);
+    -webkit-backdrop-filter: var(--hig-glass-filter);
+    backdrop-filter: var(--hig-glass-filter);
+    border: var(--hig-hairline) solid var(--hig-glass-border);
+    box-shadow: var(--hig-glass-shadow);
+  }
+  /* Clear variant: controls floating over media. */
+  .hig-glass-clear {
+    background: var(--hig-glass-clear-bg);
+    -webkit-backdrop-filter: var(--hig-glass-clear-filter);
+    backdrop-filter: var(--hig-glass-clear-filter);
+    border: var(--hig-hairline) solid rgb(255 255 255 / 0.25);
+    color: rgb(255 255 255);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .hig-glass,
+    .hig-glass-clear {
+      background: var(--hig-glass-fallback);
+      color: var(--hig-label);
+    }
+  }
+  /* Chromium exposes Reduce Transparency; Safari does not yet. Increase Contrast
+     (above) also makes glass opaque. */
+  @media (prefers-reduced-transparency: reduce) {
+    .hig-glass,
+    .hig-glass-clear {
+      background: var(--hig-glass-fallback);
+      color: var(--hig-label);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+}
