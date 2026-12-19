@@ -1,0 +1,188 @@
+<!doctype html>
+<!-- data-mode wordt "encrypted" in de gepubliceerde versie (zie src/la_haya/publish.py). -->
+<html lang="nl" data-mode="encrypted">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <title>Woningen · La Haya Agent</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>">
+  <script>
+    // Met JavaScript tekent house-orb.js het huisje; zonder blijft de emoji staan.
+    document.documentElement.classList.add("js");
+    // Taal: je eigen keuze, anders de eerste van nl/en in de browserinstellingen, anders Engels.
+    // De HTML is Nederlands; in het Engels blijven de teksten verborgen tot i18n.js ze vertaalt.
+    (function () {
+      var saved = localStorage.getItem("la-haya:lang");
+      var lang = saved === "nl" || saved === "en" ? saved : "";
+      var preferred = navigator.languages || [navigator.language];
+      for (var i = 0; !lang && i < preferred.length; i++) {
+        var code = String(preferred[i]).slice(0, 2).toLowerCase();
+        if (code === "nl" || code === "en") lang = code;
+      }
+      document.documentElement.lang = lang || "en";
+      if (document.documentElement.lang !== "nl") document.documentElement.classList.add("i18n-pending");
+    })();
+    // Versleuteld en geen bewaarde sleutel: toon vóór de eerste paint het
+    // ontgrendelscherm, zodat je nooit eerst de app ziet. (Sleutel: zie vault.js.)
+    if (document.documentElement.dataset.mode === "encrypted"
+        && !sessionStorage.getItem("la-haya:key") && !localStorage.getItem("la-haya:key")) {
+      document.documentElement.classList.add("is-locked");
+    }
+  </script>
+  <link rel="preload" href="vendor/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="hig-tokens.css?v=a9f5b6e4bc">
+  <link rel="stylesheet" href="style.css?v=a9f5b6e4bc">
+  <!-- Motion (motion.dev), lokaal meegeleverd via 'npm run vendor'; zet window.Motion. -->
+  <script src="vendor/motion.js?v=a9f5b6e4bc" defer></script>
+  <script type="module" src="app.js?v=a9f5b6e4bc"></script>
+  <script type="module" src="house-orb.js?v=a9f5b6e4bc"></script>
+  <script type="module" src="split-reveal.js?v=a9f5b6e4bc"></script>
+  <script type="module" src="ascii-bg.js?v=a9f5b6e4bc"></script>
+</head>
+<body>
+  <!-- Decoratief: een langzaam drijvend veld van ASCII-tekens (ascii-bg.js). -->
+  <canvas class="ascii-bg" aria-hidden="true"></canvas>
+
+  <!-- Online is de data versleuteld; dan verschijnt eerst dit scherm. -->
+  <main id="lock" class="lock" hidden>
+    <form class="lock-form" novalidate>
+      <!-- Decoratief: een huisje van deeltjes dat je rond kunt draaien (house-orb.js). -->
+      <div class="lock-orb" aria-hidden="true">
+        <canvas class="lock-orb-aura"></canvas>
+        <canvas class="lock-orb-particles"></canvas>
+        <span class="lock-orb-fallback">⌂</span>
+      </div>
+      <h1 id="lock-title" class="lock-title" data-split-reveal>La Haya Agent</h1>
+      <p class="lock-text" data-split-reveal="words" data-split-after="lock-title" data-i18n="lockText">Vul je wachtwoord in</p>
+      <!-- Voor wachtwoordmanagers: zo weten ze bij welk account het wachtwoord hoort. -->
+      <input type="text" name="username" autocomplete="username" value="La-Haya" hidden>
+      <div class="field">
+        <label for="password" data-i18n="password">Wachtwoord</label>
+        <input id="password" name="password" type="password" autocomplete="current-password"
+               autocapitalize="off" spellcheck="false" required aria-describedby="lock-error">
+        <p id="lock-error" class="field-error" role="alert" hidden></p>
+      </div>
+      <button type="submit" class="button-prominent" data-i18n="unlock">Ontgrendel</button>
+      <label class="switch-row">
+        <span data-i18n="remember">Onthoud op dit apparaat</span>
+        <input type="checkbox" class="switch" name="remember" role="switch" checked>
+      </label>
+      <!-- Toont de naam van de andere taal, in die taal (app.js zet ook lang). -->
+      <button type="button" class="text-button" data-lang-toggle lang="en"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z"/></svg><span data-i18n="otherLanguage">English</span></button>
+    </form>
+  </main>
+
+  <main class="page">
+    <header class="page-header">
+      <div>
+        <h1 tabindex="-1" data-i18n="heading">Woningen</h1>
+        <p id="summary" class="subtitle" aria-live="polite" data-i18n="loading">Laden…</p>
+      </div>
+      <button type="button" class="icon-button" id="lock-button" aria-label="Vergrendel" title="Vergrendel" data-i18n-aria="lock" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+      </button>
+    </header>
+
+    <nav class="filters hig-glass" aria-label="Filters">
+      <!-- Gelijke segmenten; de thumb schuift er puur met CSS heen (--index in app.js). -->
+      <fieldset class="segmented" style="--segments: 4">
+        <legend class="visually-hidden">Status</legend>
+        <span class="segmented-thumb" aria-hidden="true"></span>
+        <label><input type="radio" name="status" value="open" checked><span class="segment"><span data-i18n="segOpen">Open</span> <span class="count" data-count="open"></span></span></label>
+        <label><input type="radio" name="status" value="candidate"><span class="segment"><span data-i18n="segCandidate">Kandidaten</span> <span class="count" data-count="candidate"></span></span></label>
+        <label><input type="radio" name="status" value="applied"><span class="segment"><span data-i18n="segApplied">Gereageerd</span> <span class="count" data-count="applied"></span></span></label>
+        <label><input type="radio" name="status" value="hidden"><span class="segment"><span data-i18n="segHidden">Verborgen</span> <span class="count" data-count="hidden"></span></span></label>
+      </fieldset>
+      <div class="selects">
+        <label class="select select-location">
+          <span class="visually-hidden" data-i18n="location">Locatie</span>
+          <select id="filter-tier"><option value="">Alle locaties</option></select>
+        </label>
+        <label class="select select-sort">
+          <span class="visually-hidden" data-i18n="sortBy">Sorteer op</span>
+          <select id="sort">
+            <option value="preference" data-i18n="sortPreference">Voorkeur</option>
+            <option value="newest" data-i18n="sortNewest">Nieuwste</option>
+            <option value="price" data-i18n="sortPrice">Laagste huur</option>
+            <option value="deadline" data-i18n="sortDeadline">Deadline</option>
+          </select>
+        </label>
+      </div>
+    </nav>
+
+    <section id="listings" class="grid" aria-busy="true" aria-label="Woningen" data-i18n-aria="listings">
+      <div class="card skeleton" aria-hidden="true"></div>
+      <div class="card skeleton" aria-hidden="true"></div>
+      <div class="card skeleton" aria-hidden="true"></div>
+    </section>
+
+    <div id="empty" class="empty" hidden>
+      <p class="empty-title"></p>
+      <p class="empty-body"></p>
+    </div>
+
+    <section class="sources" aria-labelledby="sources-title" data-layout>
+      <h2 id="sources-title" data-i18n="sources">Bronnen</h2>
+      <ul id="sources" class="grouped-list"></ul>
+    </section>
+
+    <footer class="page-footer">
+      <button type="button" class="text-button" data-lang-toggle lang="en"><svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z"/></svg><span data-i18n="otherLanguage">English</span></button>
+    </footer>
+  </main>
+
+  <div id="toast" class="toast hig-glass" role="status" hidden>
+    <span class="toast-text"></span>
+    <button type="button" class="toast-action" data-i18n="undo">Herstel</button>
+  </div>
+
+  <template id="card-template">
+    <article class="card">
+      <!-- Zelfde link als het adres; daarom niet nog eens in de tabvolgorde of voor VoiceOver. -->
+      <a class="card-media" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+        <img alt="" loading="lazy" decoding="async">
+        <span class="tier-badge hig-glass-clear"></span>
+      </a>
+      <div class="card-body">
+        <div class="card-heading">
+          <p class="price"></p>
+          <span class="new-badge" data-i18n="newBadge" hidden>Nieuw</span>
+          <!-- Vlag: zet de woning bij de kandidaten (een status, net als Gereageerd). -->
+          <button type="button" class="flag-button" data-action="candidate" aria-pressed="false" data-i18n-aria="candidate">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V3"/><path class="flag" d="M5 4h12l-2.5 4.5L17 13H5z"/></svg>
+          </button>
+        </div>
+        <p class="facts"></p>
+        <h3 class="address"><a target="_blank" rel="noopener"></a></h3>
+        <p class="deadline" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span></span>
+        </p>
+        <ul class="notes"></ul>
+        <ul class="warnings"></ul>
+        <p class="meta"></p>
+      </div>
+      <footer class="card-footer">
+        <div class="actions">
+          <a class="action action-open" target="_blank" rel="noopener">
+            <span data-i18n="view">Bekijk</span><span class="visually-hidden" data-i18n="viewHint"> advertentie (opent in nieuw tabblad)</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+          </a>
+          <button type="button" class="action" data-action="applied" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            <span data-i18n="applied">Gereageerd</span>
+          </button>
+          <button type="button" class="action" data-action="hidden" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.4 5.2A9.9 9.9 0 0 1 12 5c5 0 9 4.5 10 7a13 13 0 0 1-3.2 4.2M6.2 6.6A13.6 13.6 0 0 0 2 12c1 2.5 5 7 10 7a9.7 9.7 0 0 0 4.4-1"/></svg>
+            <span>Verberg</span>
+          </button>
+        </div>
+      </footer>
+    </article>
+  </template>
+</body>
+</html>
